@@ -1,8 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import {
-    NotificationPreferences,
-    StaffProfile,
+  NotificationPreferences,
+  StaffProfile,
 } from "../types/settings";
 
 const PREFERENCES_KEY = "notification_preferences";

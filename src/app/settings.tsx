@@ -14,7 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import Card from "../components/Card";
 import Screen from "../components/Screen";
-import SettingsRow from "../components/SettingsRow.tsx";
+import SettingsRow from "../components/SettingsRow";
 
 import {
   Colors,
