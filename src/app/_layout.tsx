@@ -1,45 +1,81 @@
-
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { View } from "react-native";
+import { Colors } from "../constants/theme";
 
 export default function RootLayout() {
-  return <Tabs>
-      
-    <Tabs.Screen
-      name="home"
-      options={{
-        title: "Home",
-        tabBarLabel: "Home",
-        tabBarIcon: ()=> <Ionicons name="home-outline" />,
-      }}
-    />
+  return (
 
-    <Tabs.Screen
-      name="leaderboard"
-      options={{
-        title: "Leaderboard",
-        tabBarLabel: "Leaderboard",
-        tabBarIcon: ()=> <Ionicons name="trophy-outline" />,
-      }}
-    />
+    <>
+    <StatusBar style="light" />
+      <View style={{ flex: 1, backgroundColor: Colors.background }}>
+    <Tabs
+      screenOptions={{
+        sceneStyle: {
+          backgroundColor: Colors.background,
+        },
 
-    <Tabs.Screen
-      name="notifications"
-      options={{
-        title: "Notifications",
-        tabBarLabel: "Notifications",
-        tabBarIcon: ()=> <Ionicons name="notifications-outline" />,
-      }}
-    />
+        tabBarActiveTintColor: Colors.primary,
+        tabBarInactiveTintColor: Colors.primary,
 
-    <Tabs.Screen
-      name="settings"
-      options={{
-        title: "Settings",
-        tabBarLabel: "Settings",
-        tabBarIcon: ()=> <Ionicons name="settings-outline" />,
+        tabBarStyle: {
+          backgroundColor: Colors.backgroundSecondary,
+          borderWidth: 2,
+          borderColor: Colors.success,
+          // borderTopLeftRadius: Radius.lg,
+          // borderTopRightRadius: Radius.lg,
+          height: 80,
+        },
+
+        headerShown: false,
       }}
-    />
-    
-  </Tabs>;
+    >
+      <Tabs.Screen
+        name="home"
+        options={{
+          title: "Home",
+          tabBarLabel: "Home",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home-outline" color={color} size={size} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="leaderboard"
+        options={{
+          title: "Leaderboard",
+          tabBarLabel: "Leaderboard",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="trophy-outline" color={color} size={size} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="notifications"
+        options={{
+          title: "Notifications",
+          tabBarLabel: "Notifications",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="notifications-outline" color={color} size={size} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: "Settings",
+          tabBarLabel: "Settings",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="settings-outline" color={color} size={size} />
+          ),
+        }}
+      />
+    </Tabs>
+  </View>
+     </>
+);
 }

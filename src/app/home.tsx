@@ -1,25 +1,30 @@
+import { Text, View } from "react-native";
+import { Layout, Typography } from "../constants/theme";
 
-import { StyleSheet, Text, View } from "react-native";
-
-export default function Dashboard() {
+export default function Home() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Dashboard</Text>
+    <View style={Layout.container}>
+      <Text style={Typography.heading}>Dashboard</Text>
+      <Text style={Typography.secondary}>Welcome back, Val</Text>
+
+      <View style={Layout.row}>
+        <View style={[Layout.card, Layout.column]}>
+          <Text style={Typography.caption}>Tickets resolved</Text>
+          <Text style={Typography.heading}>42</Text>
+        </View>
+      </View>
+
+      <View style={Layout.row}>
+        <View style={[Layout.card, Layout.column]}>
+          <Text style={Typography.caption}>Tickets resolved</Text>
+          <Text style={Typography.heading}>42</Text>
+        </View>
+
+        <View style={[Layout.card, Layout.column]}>
+          <Text style={Typography.caption}>Coins earned</Text>
+          <Text style={Typography.heading}>12,000</Text>
+        </View>
+      </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#101010",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  title: {
-    color: "#FFFFFF",
-    fontSize: 24,
-    fontWeight: "bold",
-  },
-});
