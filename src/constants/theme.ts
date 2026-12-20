@@ -107,6 +107,14 @@ export const Layout = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+
+  scroll: {
+    flex: 1,
+  },
+
+  content: {
+    flexGrow: 1,
     padding: Spacing.md,
     gap: Spacing.md,
   },
@@ -132,11 +140,5 @@ export const Layout = StyleSheet.create({
     borderWidth: 2,
     borderColor: Colors.border,
     gap: Spacing.sm,
-  },
-
-  content: {
-    padding: Spacing.md,
-    gap: Spacing.md,
-    flexGrow: 1,
   },
 });

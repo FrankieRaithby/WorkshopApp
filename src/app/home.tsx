@@ -1,9 +1,10 @@
 import { Text, View } from "react-native";
+import Screen from "../components/Screen";
 import { Layout, Typography } from "../constants/theme";
 
 export default function Home() {
   return (
-    <View style={Layout.container}>
+    <Screen>
       <Text style={Typography.heading}>Dashboard</Text>
       <Text style={Typography.secondary}>Welcome back, Val</Text>
 
@@ -25,6 +26,6 @@ export default function Home() {
           <Text style={Typography.heading}>12,000</Text>
         </View>
       </View>
-    </View>
+    </Screen>
   );
 }

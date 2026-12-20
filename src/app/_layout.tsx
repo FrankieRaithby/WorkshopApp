@@ -36,9 +36,7 @@ export default function RootLayout() {
         options={{
           title: "Home",
           tabBarLabel: "Home",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" color={color} size={size} />
-          ),
+          tabBarIcon: () => (<Ionicons name="home-outline"/>),
         }}
       />
 
@@ -47,9 +45,7 @@ export default function RootLayout() {
         options={{
           title: "Leaderboard",
           tabBarLabel: "Leaderboard",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="trophy-outline" color={color} size={size} />
-          ),
+          tabBarIcon: () => (<Ionicons name="trophy-outline"/>),
         }}
       />
 
@@ -58,9 +54,7 @@ export default function RootLayout() {
         options={{
           title: "Notifications",
           tabBarLabel: "Notifications",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="notifications-outline" color={color} size={size} />
-          ),
+          tabBarIcon: () => (<Ionicons name="notifications-outline"/>),
         }}
       />
 
@@ -69,9 +63,7 @@ export default function RootLayout() {
         options={{
           title: "Settings",
           tabBarLabel: "Settings",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings-outline" color={color} size={size} />
-          ),
+          tabBarIcon: () => (<Ionicons name="settings-outline"/>),
         }}
       />
     </Tabs>

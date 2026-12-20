@@ -1,11 +1,12 @@
 
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text } from "react-native";
+import Screen from "../components/Screen";
 
 export default function Dashboard() {
   return (
-    <View style={styles.container}>
+    <Screen>
       <Text style={styles.title}>Notifications</Text>
-    </View>
+    </Screen>
   );
 }
 

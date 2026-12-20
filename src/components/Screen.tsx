@@ -1,4 +1,3 @@
-
 import { ReactNode } from "react";
 import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,6 +14,7 @@ export default function Screen({ children }: ScreenProps) {
       edges={["top", "left", "right"]}
     >
       <ScrollView
+        style={Layout.scroll}
         contentContainerStyle={Layout.content}
         showsVerticalScrollIndicator={false}
       >
