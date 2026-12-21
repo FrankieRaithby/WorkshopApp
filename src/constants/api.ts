@@ -1,5 +1,5 @@
 export const API_URL =
-  "https://investigated-winner-tree-transparency.trycloudflare.com";
+  "https://books-customise-cohen-configurations.trycloudflare.com";
 
 export const APP_REDIRECT_URI =
   "workshopapp://auth/callback";

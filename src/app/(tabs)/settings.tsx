@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 
 import {
@@ -34,8 +35,8 @@ import {
 } from "../../services/settingsService";
 
 export default function Settings() {
+  const router = useRouter();
   const { user, signOut } = useAuth();
-  console.log("Authenticated user:", user);
 
   const [preferences, setPreferences] =
     useState<NotificationPreferences | null>(null);
@@ -49,23 +50,22 @@ export default function Settings() {
     useState<string | null>(null);
 
   useEffect(() => {
-    async function loadSettings() {
-      try {
-        const preferencesData =
-          await getPreferences();
+  async function loadSettings() {
+    try {
+      const preferencesData = await getPreferences();
 
-        setPreferences(preferencesData);
+      setPreferences(preferencesData);
 
-      } catch {
-        setError("Unable to load settings.");
+    } catch {
+      setError("Unable to load settings.");
 
-      } finally {
-        setLoading(false);
-      }
+    } finally {
+      setLoading(false);
     }
+  }
 
-    loadSettings();
-  }, []);
+  loadSettings();
+}, []);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -101,39 +101,41 @@ export default function Settings() {
   }
 
   function handleSignOut() {
-    if (signingOut) return;
+  if (signingOut) return;
 
-    Alert.alert(
-      "Sign out",
-      "Are you sure you want to sign out?",
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
+  Alert.alert(
+    "Sign out",
+    "Are you sure you want to sign out?",
+    [
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+      {
+        text: "Sign out",
+        style: "destructive",
+        onPress: async () => {
+          setSigningOut(true);
+
+          try {
+            await signOut();
+
+            router.replace("/login");
+
+          } catch {
+            Alert.alert(
+              "Sign out failed",
+              "Unable to contact the server. Please try again."
+            );
+
+          } finally {
+            setSigningOut(false);
+          }
         },
-        {
-          text: "Sign out",
-          style: "destructive",
-          onPress: async () => {
-            setSigningOut(true);
-
-            try {
-              await signOut();
-
-            } catch {
-              Alert.alert(
-                "Sign out failed",
-                "Unable to contact the server. Please try again."
-              );
-
-            } finally {
-              setSigningOut(false);
-            }
-          },
-        },
-      ]
-    );
-  }
+      },
+    ]
+  );
+}
 
   function handleAssistance() {
     Alert.alert(
