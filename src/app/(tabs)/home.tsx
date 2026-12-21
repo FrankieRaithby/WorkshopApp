@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
-import Screen from "../components/Screen";
-import { Layout, Typography } from "../constants/theme";
+import Screen from "../../components/Screen";
+import { Layout, Typography } from "../../constants/theme";
 
 export default function Home() {
   return (

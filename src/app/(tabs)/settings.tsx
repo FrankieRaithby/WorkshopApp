@@ -2,36 +2,36 @@
 import { useEffect, useState } from "react";
 
 import {
-  ActivityIndicator,
-  Alert,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
 
-import Card from "../components/Card";
-import Screen from "../components/Screen";
-import SettingsRow from "../components/SettingsRow";
+import Card from "../../components/Card";
+import Screen from "../../components/Screen";
+import SettingsRow from "../../components/SettingsRow";
 
 import {
-  Colors,
-  FontSize,
-  Spacing,
-} from "../constants/theme";
+    Colors,
+    FontSize,
+    Spacing,
+} from "../../constants/theme";
 
 import {
-  NotificationPreferences,
-  StaffProfile,
-} from "../types/settings";
+    NotificationPreferences,
+    StaffProfile,
+} from "../../types/settings";
 
 import {
-  getPreferences,
-  getStaffProfile,
-  savePreferences,
-} from "../services/settingsService";
+    getPreferences,
+    getStaffProfile,
+    savePreferences,
+} from "../../services/settingsService";
 
 export default function Settings() {
   const [profile, setProfile] =

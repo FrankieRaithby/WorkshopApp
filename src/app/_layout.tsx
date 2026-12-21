@@ -1,81 +1,70 @@
-import { Ionicons } from "@expo/vector-icons";
-import { Tabs } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import { View } from "react-native";
+import { Stack } from "expo-router";
+
+import {
+    ActivityIndicator,
+    StyleSheet,
+    View,
+} from "react-native";
+
+import {
+    AuthProvider,
+    useAuth,
+} from "../contexts/AuthContext";
+
 import { Colors } from "../constants/theme";
+
+function RootNavigator() {
+  const {
+    isAuthenticated,
+    isLoading,
+  } = useAuth();
+
+  if (isLoading) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator
+          size="large"
+          color={Colors.primary}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: {
+          backgroundColor: Colors.background,
+        },
+      }}
+    >
+      <Stack.Screen name="index" />
+
+      <Stack.Protected guard={!isAuthenticated}>
+        <Stack.Screen name="login" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={isAuthenticated}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   return (
-
-    <>
-    <StatusBar style="light" />
-      <View style={{ flex: 1, backgroundColor: Colors.background }}>
-    <Tabs
-      screenOptions={{
-        sceneStyle: {
-          backgroundColor: Colors.background,
-        },
-
-        tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.primary,
-
-        tabBarStyle: {
-          backgroundColor: Colors.backgroundSecondary,
-          borderWidth: 2,
-          borderColor: Colors.success,
-          // borderTopLeftRadius: Radius.lg,
-          // borderTopRightRadius: Radius.lg,
-          height: 80,
-        },
-
-        headerShown: false,
-      }}
-    >
-
-      <Tabs.Screen
-        name="index"
-        options={{
-          href: null,
-        }}
-      />
-
-      <Tabs.Screen
-        name="home"
-        options={{
-          title: "Home",
-          tabBarLabel: "Home",
-          tabBarIcon: () => (<Ionicons name="home-outline"/>),
-        }}
-      />
-
-      <Tabs.Screen
-        name="leaderboard"
-        options={{
-          title: "Leaderboard",
-          tabBarLabel: "Leaderboard",
-          tabBarIcon: () => (<Ionicons name="trophy-outline"/>),
-        }}
-      />
-
-      <Tabs.Screen
-        name="notifications"
-        options={{
-          title: "Notifications",
-          tabBarLabel: "Notifications",
-          tabBarIcon: () => (<Ionicons name="notifications-outline"/>),
-        }}
-      />
-
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: "Settings",
-          tabBarLabel: "Settings",
-          tabBarIcon: () => (<Ionicons name="settings-outline"/>),
-        }}
-      />
-    </Tabs>
-  </View>
-     </>
-);
+    <AuthProvider>
+      <RootNavigator />
+    </AuthProvider>
+  );
 }
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: Colors.background,
+  },
+});

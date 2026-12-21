@@ -3,35 +3,35 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
 import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
 
-import NotificationCard from "../components/NotificationCard";
-import Screen from "../components/Screen";
+import NotificationCard from "../../components/NotificationCard";
+import Screen from "../../components/Screen";
 
 import {
-  Colors,
-  FontSize,
-  Radius,
-  Spacing,
-} from "../constants/theme";
+    Colors,
+    FontSize,
+    Radius,
+    Spacing,
+} from "../../constants/theme";
 
 import {
-  AppNotification,
-  NotificationFilter,
-} from "../types/notification";
+    AppNotification,
+    NotificationFilter,
+} from "../../types/notification";
 
 import {
-  getNotifications,
-  markAllNotificationsAsRead,
-  markNotificationAsRead,
-} from "../services/notificationService";
+    getNotifications,
+    markAllNotificationsAsRead,
+    markNotificationAsRead,
+} from "../../services/notificationService";
 
 export default function Notifications() {
   const [notifications, setNotifications] =

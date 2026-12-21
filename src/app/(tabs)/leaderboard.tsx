@@ -1,28 +1,28 @@
 import { useEffect, useState } from "react";
 
 import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  View,
+    ActivityIndicator,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 
-import LeaderboardRow from "../components/LeaderboardRow";
-import PeriodSelector from "../components/PeriodSelector";
-import Screen from "../components/Screen";
+import LeaderboardRow from "../../components/LeaderboardRow";
+import PeriodSelector from "../../components/PeriodSelector";
+import Screen from "../../components/Screen";
 
 import {
-  Colors,
-  Spacing,
-  Typography,
-} from "../constants/theme";
+    Colors,
+    Spacing,
+    Typography,
+} from "../../constants/theme";
 
-import { getLeaderboard } from "../services/leaderboardService";
+import { getLeaderboard } from "../../services/leaderboardService";
 
 import {
-  LeaderboardEntry,
-  LeaderboardPeriod,
-} from "../types/leaderboard";
+    LeaderboardEntry,
+    LeaderboardPeriod,
+} from "../../types/leaderboard";
 
 export default function Leaderboard() {
   const [period, setPeriod] =
