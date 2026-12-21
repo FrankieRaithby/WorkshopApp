@@ -27,16 +27,19 @@ export class AuthError extends Error {
 }
 
 async function handleResponse<T>(
-  response: Response,
+  response: Response
 ): Promise<T> {
   const data = await response.json().catch(() => null);
 
+  console.log("API URL:", response.url);
+  console.log("API Status:", response.status);
+
   if (!response.ok) {
+    console.error("API Error:", data);
+
     throw new AuthError(
-      typeof data?.detail === "string"
-        ? data.detail
-        : "Something went wrong.",
-      response.status,
+      data?.detail ?? "An unexpected error occurred.",
+      response.status
     );
   }
 

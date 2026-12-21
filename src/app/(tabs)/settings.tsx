@@ -1,13 +1,13 @@
-
 import { useEffect, useState } from "react";
 
 import {
-    ActivityIndicator,
-    Alert,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -16,32 +16,34 @@ import Card from "../../components/Card";
 import Screen from "../../components/Screen";
 import SettingsRow from "../../components/SettingsRow";
 
+import { useAuth } from "../../contexts/AuthContext";
+
 import {
-    Colors,
-    FontSize,
-    Spacing,
+  Colors,
+  FontSize,
+  Spacing,
 } from "../../constants/theme";
 
 import {
-    NotificationPreferences,
-    StaffProfile,
+  NotificationPreferences,
 } from "../../types/settings";
 
 import {
-    getPreferences,
-    getStaffProfile,
-    savePreferences,
+  getPreferences,
+  savePreferences,
 } from "../../services/settingsService";
 
 export default function Settings() {
-  const [profile, setProfile] =
-    useState<StaffProfile | null>(null);
+  const { user, signOut } = useAuth();
+  console.log("Authenticated user:", user);
 
   const [preferences, setPreferences] =
     useState<NotificationPreferences | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const [error, setError] =
     useState<string | null>(null);
@@ -49,13 +51,9 @@ export default function Settings() {
   useEffect(() => {
     async function loadSettings() {
       try {
-        const [profileData, preferencesData] =
-          await Promise.all([
-            getStaffProfile(),
-            getPreferences(),
-          ]);
+        const preferencesData =
+          await getPreferences();
 
-        setProfile(profileData);
         setPreferences(preferencesData);
 
       } catch {
@@ -68,6 +66,10 @@ export default function Settings() {
 
     loadSettings();
   }, []);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.avatarUrl]);
 
   async function updatePreference(
     key: keyof NotificationPreferences,
@@ -99,16 +101,44 @@ export default function Settings() {
   }
 
   function handleSignOut() {
+    if (signingOut) return;
+
     Alert.alert(
       "Sign out",
-      "Authentication has not been implemented yet."
+      "Are you sure you want to sign out?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Sign out",
+          style: "destructive",
+          onPress: async () => {
+            setSigningOut(true);
+
+            try {
+              await signOut();
+
+            } catch {
+              Alert.alert(
+                "Sign out failed",
+                "Unable to contact the server. Please try again."
+              );
+
+            } finally {
+              setSigningOut(false);
+            }
+          },
+        },
+      ]
     );
   }
 
   function handleAssistance() {
     Alert.alert(
       "Administrator assistance",
-      "The assistance form will be implemented next."
+      "This feature is not yet available."
     );
   }
 
@@ -124,157 +154,195 @@ export default function Settings() {
         </Text>
       )}
 
+      {user && (
+        <Card>
+          <View style={styles.profile}>
+
+            {user.avatarUrl && !avatarFailed ? (
+              <Image
+                source={{ uri: user.avatarUrl }}
+                style={styles.avatar}
+                onError={() => setAvatarFailed(true)}
+                accessibilityLabel="Discord profile picture"
+              />
+            ) : (
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>
+                  {user.displayName
+                    .charAt(0)
+                    .toUpperCase()}
+                </Text>
+              </View>
+            )}
+
+            <View style={styles.profileContent}>
+              <Text style={styles.username}>
+                {user.displayName}
+              </Text>
+
+              <Text style={styles.secondary}>
+                @{user.username}
+              </Text>
+
+              <View style={styles.roleContainer}>
+                <View
+                  style={[
+                    styles.roleDot,
+                    {
+                      backgroundColor:
+                        user.roleColor ??
+                        Colors.textSecondary,
+                    },
+                  ]}
+                />
+
+                <Text
+                  style={[
+                    styles.role,
+                    {
+                      color:
+                        user.roleColor ??
+                        Colors.textSecondary,
+                    },
+                  ]}
+                >
+                  {user.roleName ?? "Staff"}
+                </Text>
+              </View>
+            </View>
+
+          </View>
+        </Card>
+      )}
+
+      <Text style={styles.sectionTitle}>
+        Notification preferences
+      </Text>
+
       {loading ? (
         <ActivityIndicator color={Colors.primary} />
-      ) : (
-        <>
-          {profile && (
-            <Card>
-              <View style={styles.profile}>
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>
-                    {profile.username
-                      .charAt(0)
-                      .toUpperCase()}
-                  </Text>
-                </View>
+      ) : preferences ? (
+        <Card>
+          <SettingsRow
+            title="Ticket replies"
+            description="Responses to claimed tickets"
+            icon="ticket-outline"
+            value={preferences.ticketReplies}
+            disabled={saving}
+            onChange={(value) =>
+              updatePreference("ticketReplies", value)
+            }
+          />
 
-                <View style={styles.profileContent}>
-                  <Text style={styles.username}>
-                    {profile.username}
-                  </Text>
+          <View style={styles.divider} />
 
-                  <Text style={styles.secondary}>
-                    {profile.role}
-                  </Text>
+          <SettingsRow
+            title="Payment updates"
+            description="Changes to your payments"
+            icon="wallet-outline"
+            value={preferences.paymentUpdates}
+            disabled={saving}
+            onChange={(value) =>
+              updatePreference("paymentUpdates", value)
+            }
+          />
 
-                  <Text style={styles.secondary}>
-                    Demo account
-                  </Text>
-                </View>
-              </View>
-            </Card>
+          <View style={styles.divider} />
+
+          <SettingsRow
+            title="Administrator responses"
+            description="Updates to assistance requests"
+            icon="shield-outline"
+            value={preferences.administratorResponses}
+            disabled={saving}
+            onChange={(value) =>
+              updatePreference(
+                "administratorResponses",
+                value
+              )
+            }
+          />
+
+          <View style={styles.divider} />
+
+          <SettingsRow
+            title="Leaderboard updates"
+            description="Weekly ranking summaries"
+            icon="trophy-outline"
+            value={preferences.leaderboardUpdates}
+            disabled={saving}
+            onChange={(value) =>
+              updatePreference(
+                "leaderboardUpdates",
+                value
+              )
+            }
+          />
+        </Card>
+      ) : null}
+
+      <Text style={styles.sectionTitle}>
+        Support
+      </Text>
+
+      <Card>
+        <TouchableOpacity
+          style={styles.action}
+          onPress={handleAssistance}
+          accessibilityRole="button"
+        >
+          <Ionicons
+            name="chatbubble-outline"
+            size={24}
+            color={Colors.text}
+          />
+
+          <Text style={styles.actionText}>
+            Request administrator assistance
+          </Text>
+
+          <Ionicons
+            name="chevron-forward"
+            size={20}
+            color={Colors.textSecondary}
+          />
+        </TouchableOpacity>
+      </Card>
+
+      <Text style={styles.sectionTitle}>
+        Account
+      </Text>
+
+      <Card>
+        <TouchableOpacity
+          style={styles.action}
+          onPress={handleSignOut}
+          disabled={signingOut}
+          accessibilityRole="button"
+          accessibilityState={{
+            disabled: signingOut,
+            busy: signingOut,
+          }}
+        >
+          {signingOut ? (
+            <ActivityIndicator color={Colors.error} />
+          ) : (
+            <Ionicons
+              name="log-out-outline"
+              size={24}
+              color={Colors.error}
+            />
           )}
 
-          <Text style={styles.sectionTitle}>
-            Notification preferences
+          <Text style={styles.signOut}>
+            {signingOut ? "Signing out..." : "Sign out"}
           </Text>
+        </TouchableOpacity>
+      </Card>
 
-          {preferences && (
-            <Card>
-              <SettingsRow
-                title="Ticket replies"
-                description="Responses to claimed tickets"
-                icon="ticket-outline"
-                value={preferences.ticketReplies}
-                disabled={saving}
-                onChange={(value) =>
-                  updatePreference("ticketReplies", value)
-                }
-              />
-
-              <View style={styles.divider} />
-
-              <SettingsRow
-                title="Payment updates"
-                description="Changes to your payments"
-                icon="wallet-outline"
-                value={preferences.paymentUpdates}
-                disabled={saving}
-                onChange={(value) =>
-                  updatePreference("paymentUpdates", value)
-                }
-              />
-
-              <View style={styles.divider} />
-
-              <SettingsRow
-                title="Administrator responses"
-                description="Updates to assistance requests"
-                icon="shield-outline"
-                value={preferences.administratorResponses}
-                disabled={saving}
-                onChange={(value) =>
-                  updatePreference(
-                    "administratorResponses",
-                    value
-                  )
-                }
-              />
-
-              <View style={styles.divider} />
-
-              <SettingsRow
-                title="Leaderboard updates"
-                description="Weekly ranking summaries"
-                icon="trophy-outline"
-                value={preferences.leaderboardUpdates}
-                disabled={saving}
-                onChange={(value) =>
-                  updatePreference(
-                    "leaderboardUpdates",
-                    value
-                  )
-                }
-              />
-            </Card>
-          )}
-
-          <Text style={styles.sectionTitle}>
-            Support
-          </Text>
-
-          <Card>
-            <TouchableOpacity
-              style={styles.action}
-              onPress={handleAssistance}
-              accessibilityRole="button"
-            >
-              <Ionicons
-                name="chatbubble-outline"
-                size={24}
-                color={Colors.text}
-              />
-
-              <Text style={styles.actionText}>
-                Request administrator assistance
-              </Text>
-
-              <Ionicons
-                name="chevron-forward"
-                size={20}
-                color={Colors.textSecondary}
-              />
-            </TouchableOpacity>
-          </Card>
-
-          <Text style={styles.sectionTitle}>
-            Account
-          </Text>
-
-          <Card>
-            <TouchableOpacity
-              style={styles.action}
-              onPress={handleSignOut}
-              accessibilityRole="button"
-            >
-              <Ionicons
-                name="log-out-outline"
-                size={24}
-                color={Colors.error}
-              />
-
-              <Text style={styles.signOut}>
-                Sign out
-              </Text>
-            </TouchableOpacity>
-          </Card>
-
-          <Text style={styles.version}>
-            Workshop Companion • Version 1.0.0
-          </Text>
-        </>
-      )}
+      <Text style={styles.version}>
+        Workshop Companion • Version 1.0.0
+      </Text>
     </Screen>
   );
 }
@@ -301,7 +369,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.backgroundSecondary,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -321,6 +389,23 @@ const styles = StyleSheet.create({
   secondary: {
     color: Colors.textSecondary,
     fontSize: FontSize.small,
+  },
+
+  roleContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+  },
+
+  roleDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+
+  role: {
+    fontSize: FontSize.small,
+    fontWeight: "500",
   },
 
   sectionTitle: {

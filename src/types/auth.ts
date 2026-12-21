@@ -1,9 +1,22 @@
+export type StaffRole = {
+  id: string;
+  name: string;
+  color: string;
+};
+
 export type AuthUser = {
   id: string;
   username: string;
   displayName: string;
   avatarUrl: string | null;
+
   roleIds: string[];
+
+  roleId: string;
+  roleName: string;
+  roleColor: string;
+
+  staffRoles: StaffRole[];
 };
 
 export type AuthSession = {
