@@ -3,9 +3,14 @@ export type LeaderboardPeriod =
   | "monthly"
   | "lifetime";
 
-export type LeaderboardEntry = {
+export interface LeaderboardEntry {
   id: string;
+  rank: number;
   username: string;
-  avatarUrl?: string;
+  displayName: string;
+  avatarUrl: string | null;
+  roleName: string | null;
+  roleColor: string | null;
   tickets: number;
-};
+  messages: number;
+}

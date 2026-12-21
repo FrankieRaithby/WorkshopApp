@@ -1,47 +1,63 @@
+import { API_URL } from "../constants/api";
+
 import {
-    LeaderboardEntry,
-    LeaderboardPeriod,
+  LeaderboardEntry,
+  LeaderboardPeriod,
 } from "../types/leaderboard";
 
-const mockStaff = [
-  {
-    id: "1",
-    username: "Moderator A",
-    weekly: 82,
-    monthly: 312,
-    lifetime: 1824,
-  },
-  {
-    id: "2",
-    username: "Moderator B",
-    weekly: 76,
-    monthly: 280,
-    lifetime: 1542,
-  },
-  {
-    id: "3",
-    username: "Moderator C",
-    weekly: 64,
-    monthly: 246,
-    lifetime: 1320,
-  },
-  {
-    id: "4",
-    username: "Moderator D",
-    weekly: 58,
-    monthly: 210,
-    lifetime: 1120,
-  },
-];
+import {
+  AuthError,
+  getStoredToken,
+} from "./authService";
 
 export async function getLeaderboard(
-  period: LeaderboardPeriod
+  period: LeaderboardPeriod,
+  ignoreAdmins = false,
 ): Promise<LeaderboardEntry[]> {
-  return mockStaff
-    .map((staff) => ({
-      id: staff.id,
-      username: staff.username,
-      tickets: staff[period],
-    }))
-    .sort((a, b) => b.tickets - a.tickets);
+
+  const token = await getStoredToken();
+
+  if (!token) {
+    throw new AuthError(
+      "Authentication required.",
+      401,
+    );
+  }
+
+  const url =
+    `${API_URL}/leaderboard` +
+    `?period=${encodeURIComponent(period)}` +
+    `&ignoreadmins=${ignoreAdmins}`;
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/json",
+    },
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new AuthError(
+      typeof data?.detail === "string"
+        ? data.detail
+        : "Unable to load leaderboard.",
+      response.status,
+    );
+  }
+
+  if (!Array.isArray(data)) {
+    throw new Error("Invalid leaderboard response.");
+  }
+
+  return data.map((entry) => ({
+    ...entry,
+    username: entry.username ?? "Unknown staff",
+    displayName:
+      entry.displayName ??
+      entry.username ??
+      "Unknown staff",
+  }));
 }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
 import {
-    ActivityIndicator,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 
 import LeaderboardRow from "../../components/LeaderboardRow";
@@ -12,16 +12,16 @@ import PeriodSelector from "../../components/PeriodSelector";
 import Screen from "../../components/Screen";
 
 import {
-    Colors,
-    Spacing,
-    Typography,
+  Colors,
+  Spacing,
+  Typography,
 } from "../../constants/theme";
 
 import { getLeaderboard } from "../../services/leaderboardService";
 
 import {
-    LeaderboardEntry,
-    LeaderboardPeriod,
+  LeaderboardEntry,
+  LeaderboardPeriod,
 } from "../../types/leaderboard";
 
 export default function Leaderboard() {
@@ -32,7 +32,9 @@ export default function Leaderboard() {
     useState<LeaderboardEntry[]>([]);
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+
+  const [error, setError] =
+    useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,10 +49,12 @@ export default function Leaderboard() {
         if (!cancelled) {
           setEntries(data);
         }
+
       } catch {
         if (!cancelled) {
           setError("Unable to load leaderboard.");
         }
+
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -63,6 +67,7 @@ export default function Leaderboard() {
     return () => {
       cancelled = true;
     };
+
   }, [period]);
 
   return (
@@ -84,19 +89,24 @@ export default function Leaderboard() {
 
       {loading ? (
         <ActivityIndicator color={Colors.primary} />
+
       ) : error ? (
-        <Text style={styles.error}>{error}</Text>
+        <Text style={styles.error}>
+          {error}
+        </Text>
+
       ) : entries.length === 0 ? (
         <Text style={Typography.secondary}>
           No leaderboard entries found.
         </Text>
+
       ) : (
         <View style={styles.rows}>
-          {entries.slice(0).map((entry, index) => (
+          {entries.map((entry) => (
             <LeaderboardRow
               key={entry.id}
               entry={entry}
-              rank={index + 4}
+              rank={entry.rank}
             />
           ))}
         </View>
@@ -106,10 +116,6 @@ export default function Leaderboard() {
 }
 
 const styles = StyleSheet.create({
-  leaderboard: {
-    gap: Spacing.lg,
-  },
-
   rows: {
     gap: Spacing.sm,
   },

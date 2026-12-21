@@ -17,6 +17,7 @@ export default function Screen({ children }: ScreenProps) {
         style={Layout.scroll}
         contentContainerStyle={Layout.content}
         showsVerticalScrollIndicator={false}
+        decelerationRate="fast"
       >
         {children}
       </ScrollView>

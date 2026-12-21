@@ -6,76 +6,86 @@ import { Colors } from "../../constants/theme";
 
 export default function RootLayout() {
   return (
-
     <>
-    <StatusBar style="light" />
+      <StatusBar style="light" />
+
       <View style={{ flex: 1, backgroundColor: Colors.background }}>
-    <Tabs
-      screenOptions={{
-        sceneStyle: {
-          backgroundColor: Colors.background,
-        },
+        <Tabs
+          screenOptions={{
+            sceneStyle: {
+              backgroundColor: Colors.background,
+            },
 
-        tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.primary,
+            tabBarActiveTintColor: "#FFFFFF",
+            tabBarInactiveTintColor: "#FFFFFF",
 
-        tabBarStyle: {
-          backgroundColor: Colors.backgroundSecondary,
-          borderWidth: 2,
-          borderColor: Colors.success,
-          // borderTopLeftRadius: Radius.lg,
-          // borderTopRightRadius: Radius.lg,
-          height: 80,
-        },
+            tabBarStyle: {
+              backgroundColor: Colors.backgroundSecondary,
+              borderWidth: 2,
+              borderColor: Colors.border,
+              height: 80,
+            },
 
-        headerShown: false,
-      }}
-    >
+            headerShown: false,
+          }}
+        >
+          <Tabs.Screen
+            name="home"
+            options={{
+              title: "Home",
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons
+                  name="home-outline"
+                  color={color}
+                  size={size}
+                />
+              ),
+            }}
+          />
 
-      <Tabs.Screen
-        name="index"
-        options={{
-          href: null,
-        }}
-      />
+          <Tabs.Screen
+            name="leaderboard"
+            options={{
+              title: "Leaderboard",
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons
+                  name="trophy-outline"
+                  color={color}
+                  size={size}
+                />
+              ),
+            }}
+          />
 
-      <Tabs.Screen
-        name="home"
-        options={{
-          title: "Home",
-          tabBarLabel: "Home",
-          tabBarIcon: () => (<Ionicons name="home-outline"/>),
-        }}
-      />
+          <Tabs.Screen
+            name="notifications"
+            options={{
+              title: "Notifications",
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons
+                  name="notifications-outline"
+                  color={color}
+                  size={size}
+                />
+              ),
+            }}
+          />
 
-      <Tabs.Screen
-        name="leaderboard"
-        options={{
-          title: "Leaderboard",
-          tabBarLabel: "Leaderboard",
-          tabBarIcon: () => (<Ionicons name="trophy-outline"/>),
-        }}
-      />
-
-      <Tabs.Screen
-        name="notifications"
-        options={{
-          title: "Notifications",
-          tabBarLabel: "Notifications",
-          tabBarIcon: () => (<Ionicons name="notifications-outline"/>),
-        }}
-      />
-
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: "Settings",
-          tabBarLabel: "Settings",
-          tabBarIcon: () => (<Ionicons name="settings-outline"/>),
-        }}
-      />
-    </Tabs>
-  </View>
-     </>
-);
+          <Tabs.Screen
+            name="settings"
+            options={{
+              title: "Settings",
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons
+                  name="settings-outline"
+                  color={color}
+                  size={size}
+                />
+              ),
+            }}
+          />
+        </Tabs>
+      </View>
+    </>
+  );
 }

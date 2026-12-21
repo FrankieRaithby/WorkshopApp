@@ -1,15 +1,15 @@
 import {
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 import {
-    Colors,
-    FontSize,
-    Radius,
-    Spacing,
+  Colors,
+  FontSize,
+  Radius,
+  Spacing,
 } from "../constants/theme";
 
 import { LeaderboardPeriod } from "../types/leaderboard";
@@ -62,7 +62,7 @@ export default function PeriodSelector({
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    backgroundColor: Colors.surfaceSecondary,
+    backgroundColor: Colors.background,
     borderRadius: Radius.md,
     padding: Spacing.xs,
   },
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   },
 
   active: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.backgroundSecondary,
   },
 
   text: {
