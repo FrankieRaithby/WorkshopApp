@@ -1,69 +1,77 @@
 import { AppNotification } from "../types/notification";
+import { authenticatedRequest } from "./apiService";
 
-const now = Date.now();
+type ApiNotification = {
+  id: string;
 
-let mockNotifications: AppNotification[] = [
-  {
-    id: "1",
-    type: "ticket",
-    title: "New ticket reply",
-    message:
-      "A player has responded to your claimed ticket.",
-    createdAt: new Date(now - 120000).toISOString(),
-    read: false,
-    targetId: "ticket-123",
-  },
-  {
-    id: "2",
-    type: "payment",
-    title: "Payment processed",
-    message:
-      "Your payment of 32,000 coins has been processed.",
-    createdAt: new Date(now - 3600000).toISOString(),
-    read: false,
-  },
-  {
-    id: "3",
-    type: "assistance",
-    title: "Administrator response",
-    message:
-      "An administrator has responded to your request.",
-    createdAt: new Date(now - 10800000).toISOString(),
-    read: true,
-  },
-  {
-    id: "4",
-    type: "leaderboard",
-    title: "Weekly leaderboard",
-    message:
-      "Your weekly moderation statistics are available.",
-    createdAt: new Date(now - 86400000).toISOString(),
-    read: true,
-  },
-];
+  type:
+    | "ticket_reply"
+    | "payment"
+    | "administrator"
+    | "leaderboard";
+
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+};
+
+const notificationTypes: Record<
+  ApiNotification["type"],
+  AppNotification["type"]
+> = {
+  ticket_reply: "ticket",
+  payment: "payment",
+  administrator: "assistance",
+  leaderboard: "leaderboard",
+};
 
 export async function getNotifications():
   Promise<AppNotification[]> {
-  return mockNotifications.map((item) => ({ ...item }));
+
+  const data =
+    await authenticatedRequest<ApiNotification[]>(
+      "/notifications"
+    );
+
+  if (!Array.isArray(data)) {
+    throw new Error("Invalid notification response.");
+  }
+
+  return data.map((notification) => ({
+    id: notification.id,
+
+    type: notificationTypes[notification.type],
+
+    title: notification.title,
+
+    message: notification.body,
+
+    createdAt: notification.createdAt,
+
+    read: notification.read,
+  }));
 }
 
 export async function markNotificationAsRead(
-  id: string
+  id: string,
 ): Promise<void> {
-  mockNotifications = mockNotifications.map(
-    (notification) =>
-      notification.id === id
-        ? { ...notification, read: true }
-        : notification
+
+  await authenticatedRequest(
+    `/notifications/${encodeURIComponent(id)}/read`,
+    {
+      method: "POST",
+    },
   );
 }
 
 export async function markAllNotificationsAsRead():
   Promise<void> {
-  mockNotifications = mockNotifications.map(
-    (notification) => ({
-      ...notification,
-      read: true,
-    })
+
+  await authenticatedRequest(
+    "/notifications/read-all",
+    {
+      method: "POST",
+    },
   );
 }

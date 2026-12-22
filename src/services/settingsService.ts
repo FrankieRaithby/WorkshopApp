@@ -1,52 +1,54 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
 import {
   NotificationPreferences,
   StaffProfile,
 } from "../types/settings";
 
-const PREFERENCES_KEY = "notification_preferences";
+import { authenticatedRequest } from "./apiService";
 
-const defaultPreferences: NotificationPreferences = {
-  ticketReplies: true,
-  paymentUpdates: true,
-  administratorResponses: true,
-  leaderboardUpdates: false,
-};
+import {
+  AuthError,
+  getCurrentUser,
+  getStoredToken,
+} from "./authService";
 
 export async function getPreferences():
   Promise<NotificationPreferences> {
 
-  const stored = await AsyncStorage.getItem(
-    PREFERENCES_KEY
+  return authenticatedRequest<NotificationPreferences>(
+    "/notifications/preferences"
   );
-
-  if (!stored) {
-    return { ...defaultPreferences };
-  }
-
-  return {
-    ...defaultPreferences,
-    ...JSON.parse(stored),
-  };
 }
 
 export async function savePreferences(
-  preferences: NotificationPreferences
+  preferences: NotificationPreferences,
 ): Promise<void> {
 
-  await AsyncStorage.setItem(
-    PREFERENCES_KEY,
-    JSON.stringify(preferences)
+  await authenticatedRequest<NotificationPreferences>(
+    "/notifications/preferences",
+    {
+      method: "PUT",
+      body: JSON.stringify(preferences),
+    },
   );
 }
 
 export async function getStaffProfile():
   Promise<StaffProfile> {
 
+  const token = await getStoredToken();
+
+  if (!token) {
+    throw new AuthError(
+      "Authentication required.",
+      401,
+    );
+  }
+
+  const user = await getCurrentUser(token);
+
   return {
-    id: "4",
-    username: "Val",
-    role: "Administrator",
+    id: user.id,
+    username: user.username,
+    role: user.roleName ?? "Staff",
   };
 }

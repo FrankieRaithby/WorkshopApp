@@ -1,5 +1,5 @@
 export const API_URL =
-  "https://books-customise-cohen-configurations.trycloudflare.com";
+  "https://api.frankieraithby.com";
 
 export const APP_REDIRECT_URI =
   "workshopapp://auth/callback";

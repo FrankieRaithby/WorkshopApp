@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "983002119856",
+    "project_id": "workshop-companion",
+    "storage_bucket": "workshop-companion.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:983002119856:android:869eee926ac372e0520575",
+        "android_client_info": {
+          "package_name": "com.workshop.companion"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFV9_pPfabyL47GncJqYc0ze94OLI07os"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
