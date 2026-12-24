@@ -2,8 +2,11 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
+import * as ExpoNotifications from "expo-notifications";
+
 import {
   ActivityIndicator,
+  AppState,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -47,34 +50,81 @@ export default function Notifications() {
 
   useFocusEffect(
     useCallback(() => {
-      let cancelled = false;
 
-      async function loadNotifications() {
-        setLoading(true);
+      let cancelled = false;
+      let requestId = 0;
+
+      async function loadNotifications(
+        showLoading = false
+      ) {
+        const currentRequest = ++requestId;
+
+        if (showLoading) {
+          setLoading(true);
+        }
+
         setError(null);
 
         try {
           const data = await getNotifications();
 
-          if (!cancelled) {
+          if (
+            !cancelled &&
+            currentRequest === requestId
+          ) {
             setNotifications(data);
           }
+
         } catch {
-          if (!cancelled) {
+
+          if (
+            !cancelled &&
+            currentRequest === requestId
+          ) {
             setError("Unable to load notifications.");
           }
+
         } finally {
-          if (!cancelled) {
+
+          if (
+            !cancelled &&
+            currentRequest === requestId
+          ) {
             setLoading(false);
           }
         }
       }
 
-      loadNotifications();
+      // Initial screen load.
+      loadNotifications(true);
+
+      // Refresh when a push notification arrives.
+      const notificationSubscription =
+        ExpoNotifications.addNotificationReceivedListener(
+          () => {
+            loadNotifications();
+          }
+        );
+
+      // Refresh when the application returns
+      // from the background.
+      const appStateSubscription =
+        AppState.addEventListener(
+          "change",
+          (state) => {
+            if (state === "active") {
+              loadNotifications();
+            }
+          }
+        );
 
       return () => {
         cancelled = true;
+
+        notificationSubscription.remove();
+        appStateSubscription.remove();
       };
+
     }, [])
   );
 

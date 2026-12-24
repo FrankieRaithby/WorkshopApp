@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
@@ -26,12 +26,41 @@ import {
 } from "../../constants/theme";
 
 import { getDashboard } from "../../services/dashboardService";
+import {
+  registerDevice,
+} from "../../services/pushNotificationService";
+
+import {
+  getStoredToken,
+} from "../../services/authService";
 import { DashboardData } from "../../types/dashboard";
 import { LeaderboardPeriod } from "../../types/leaderboard";
 
 export default function Home() {
 
   const { user } = useAuth();
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    async function setupPushNotifications() {
+      try {
+        const accessToken = await getStoredToken();
+
+        if (!accessToken) return;
+
+        await registerDevice(accessToken);
+
+      } catch (error) {
+        console.error(
+          "Device registration failed:",
+          error
+        );
+      }
+    }
+
+    setupPushNotifications();
+  }, [user?.id]);
 
   const [period, setPeriod] =
     useState<LeaderboardPeriod>("weekly");

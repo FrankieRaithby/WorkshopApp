@@ -3,14 +3,18 @@ import * as SecureStore from "expo-secure-store";
 import * as WebBrowser from "expo-web-browser";
 
 import {
-    API_URL,
-    APP_REDIRECT_URI,
+  API_URL,
+  APP_REDIRECT_URI,
 } from "../constants/api";
 
 import {
-    AuthSession,
-    AuthUser,
+  AuthSession,
+  AuthUser,
 } from "../types/auth";
+
+import {
+  unregisterDevice,
+} from "./pushNotificationService";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -163,6 +167,8 @@ export async function clearStoredToken():
 export async function logout(
   token: string,
 ): Promise<void> {
+
+  await unregisterDevice(token);
 
   const response = await fetch(
     `${API_URL}/auth/logout`,
