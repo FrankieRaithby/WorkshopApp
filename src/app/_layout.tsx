@@ -1,23 +1,94 @@
-import { Stack } from "expo-router";
+import { useEffect, useRef } from "react";
 
 import {
-    ActivityIndicator,
-    StyleSheet,
-    View,
+  Stack,
+  useRootNavigationState,
+  useRouter,
+} from "expo-router";
+
+import * as Notifications from "expo-notifications";
+
+import {
+  ActivityIndicator,
+  StyleSheet,
+  View,
 } from "react-native";
 
 import {
-    AuthProvider,
-    useAuth,
+  AuthProvider,
+  useAuth,
 } from "../contexts/AuthContext";
 
 import { Colors } from "../constants/theme";
 
+
 function RootNavigator() {
+
   const {
     isAuthenticated,
     isLoading,
   } = useAuth();
+
+  const router = useRouter();
+
+  const navigationState =
+    useRootNavigationState();
+
+  const notificationResponse =
+    Notifications.useLastNotificationResponse();
+
+  const handledNotification =
+    useRef<string | null>(null);
+
+
+  useEffect(() => {
+
+    if (
+      isLoading ||
+      !navigationState?.key ||
+      !notificationResponse
+    ) {
+      return;
+    }
+
+    const request =
+      notificationResponse.notification.request;
+
+    if (
+      handledNotification.current ===
+      request.identifier
+    ) {
+      return;
+    }
+
+    handledNotification.current =
+      request.identifier;
+
+    const data = request.content.data;
+
+    if (
+      isAuthenticated &&
+      typeof data?.notificationId === "string"
+    ) {
+      router.navigate("/(tabs)/notifications");
+    }
+
+    Notifications.clearLastNotificationResponseAsync()
+      .catch((error) => {
+        console.error(
+          "Unable to clear notification response:",
+          error,
+        );
+      });
+
+  }, [
+    notificationResponse,
+    navigationState?.key,
+    isAuthenticated,
+    isLoading,
+    router,
+  ]);
+
 
   if (isLoading) {
     return (
@@ -52,6 +123,7 @@ function RootNavigator() {
   );
 }
 
+
 export default function RootLayout() {
   return (
     <AuthProvider>
@@ -59,6 +131,7 @@ export default function RootLayout() {
     </AuthProvider>
   );
 }
+
 
 const styles = StyleSheet.create({
   loading: {
