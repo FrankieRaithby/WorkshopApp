@@ -107,6 +107,7 @@ export async function markNotificationAsRead(
       method: "POST",
     },
   );
+  notifyUnreadChanged();
 }
 
 export async function markAllNotificationsAsRead():
@@ -117,5 +118,36 @@ export async function markAllNotificationsAsRead():
     {
       method: "POST",
     },
+  );
+  notifyUnreadChanged();
+}
+
+export async function getUnreadCount():
+  Promise<number> {
+
+  const response = await authenticatedRequest<{
+    count: number;
+  }>("/notifications/unread-count");
+
+  return response.count;
+}
+
+const unreadListeners = new Set<() => void>();
+
+export function subscribeToUnreadChanges(
+  listener: () => void
+) {
+
+  unreadListeners.add(listener);
+
+  return () => {
+    unreadListeners.delete(listener);
+  };
+}
+
+function notifyUnreadChanged() {
+
+  unreadListeners.forEach(
+    (listener) => listener()
   );
 }
